@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block nav_doctors %}active{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Doctors</h1>
+        <p class="page-subtitle">Manage all doctors</p>
+    </div>
+    <a href="/doctors/add/" class="btn btn-primary">+ Add Doctor</a>
+</div>
+
+<!-- Search -->
+<div class="card p-3 mb-3">
+    <form method="GET" class="d-flex gap-2">
+        <input type="text" name="q" value="{{ query }}" class="form-control search-bar" placeholder="Search by name or specialization...">
+        <button type="submit" class="btn btn-primary">Search</button>
+        {% if query %}
+        <a href="/doctors/" class="btn btn-outline-secondary">Clear</a>
+        {% endif %}
+    </form>
+</div>
+
+{% if doctors %}
+<div class="card p-3">
+    <table class="table mb-0">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Specialization</th>
+                <th>Phone</th>
+                <th>Email</th>
+                <th>Experience</th>
+                <th>Available</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for doctor in doctors %}
+            <tr>
+                <td style="font-weight:500;">Dr. {{ doctor.first_name }} {{ doctor.last_name }}</td>
+                <td>{{ doctor.specialization }}</td>
+                <td>{{ doctor.phone }}</td>
+                <td>{{ doctor.email }}</td>
+                <td>{{ doctor.experience_years }} yrs</td>
+                <td>
+                    {% if doctor.available %}
+                    <span class="badge bg-success">Available</span>
+                    {% else %}
+                    <span class="badge bg-secondary">Unavailable</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="/doctors/{{ doctor.id }}/edit/" class="btn btn-sm btn-outline-primary me-1">Edit</a>
+                    <button class="btn btn-sm btn-outline-danger" onclick="confirmDelete('/doctors/{{ doctor.id }}/delete/')">Delete</button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">No doctors found.</div>
+{% endif %}
+{% endblock %}

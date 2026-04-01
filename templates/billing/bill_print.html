@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Bill - {{ bill.appointment.patient }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #fff;
+            padding: 40px;
+            color: #111827;
+        }
+        .bill-header {
+            border-bottom: 2px solid #111827;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        .bill-header h2 {
+            font-size: 22px;
+            font-weight: 700;
+        }
+        .bill-header p {
+            color: #6b7280;
+            font-size: 13px;
+            margin: 0;
+        }
+        .bill-details table {
+            width: 100%;
+            font-size: 14px;
+        }
+        .bill-details td {
+            padding: 8px 0;
+        }
+        .bill-details td:first-child {
+            color: #6b7280;
+            width: 40%;
+        }
+        .bill-details td:last-child {
+            font-weight: 500;
+        }
+        .bill-total {
+            border-top: 2px solid #111827;
+            margin-top: 30px;
+            padding-top: 20px;
+            text-align: right;
+        }
+        .bill-total .amount {
+            font-size: 24px;
+            font-weight: 700;
+        }
+        .bill-footer {
+            margin-top: 60px;
+            border-top: 1px solid #e5e7eb;
+            padding-top: 20px;
+            font-size: 12px;
+            color: #9ca3af;
+            text-align: center;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .status-paid { background:#d1fae5; color:#065f46; }
+        .status-pending { background:#fef3c7; color:#92400e; }
+        @media print {
+            .no-print { display: none; }
+            body { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="bill-header d-flex justify-content-between align-items-start">
+    <div>
+        <h2>Hospital Management System</h2>
+        <p>Official Payment Receipt</p>
+    </div>
+    <div class="text-end">
+        <p style="font-size:13px; color:#6b7280;">Bill ID: #{{ bill.id }}</p>
+        <p style="font-size:13px; color:#6b7280;">Date: {{ bill.created_on|date:"d M Y" }}</p>
+        <span class="status-badge {% if bill.status == 'Paid' %}status-paid{% else %}status-pending{% endif %}">
+            {{ bill.status }}
+        </span>
+    </div>
+</div>
+
+<div class="bill-details">
+    <table>
+        <tr>
+            <td>Patient Name</td>
+            <td>{{ bill.appointment.patient }}</td>
+        </tr>
+        <tr>
+            <td>Doctor</td>
+            <td>{{ bill.appointment.doctor }}</td>
+        </tr>
+        <tr>
+            <td>Appointment Date</td>
+            <td>{{ bill.appointment.appointment_date }}</td>
+        </tr>
+        <tr>
+            <td>Appointment Time</td>
+            <td>{{ bill.appointment.appointment_time }}</td>
+        </tr>
+        <tr>
+            <td>Description</td>
+            <td>{{ bill.description }}</td>
+        </tr>
+        {% if bill.paid_on %}
+        <tr>
+            <td>Paid On</td>
+            <td>{{ bill.paid_on|date:"d M Y, h:i A" }}</td>
+        </tr>
+        {% endif %}
+    </table>
+</div>
+
+<div class="bill-total">
+    <p style="font-size:13px; color:#6b7280; margin-bottom:4px;">Total Amount</p>
+    <div class="amount">Rs. {{ bill.amount }}</div>
+</div>
+
+<div class="bill-footer">
+    Thank you for choosing our hospital. This is a computer generated receipt.
+</div>
+
+<div class="no-print mt-4 text-center">
+    <button onclick="window.print()" class="btn btn-primary">Print / Save as PDF</button>
+    <a href="/billing/" class="btn btn-outline-secondary ms-2">Back to Billing</a>
+</div>
+
+</body>
+</html>

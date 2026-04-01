@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block nav_appointments %}active{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Appointments</h1>
+        <p class="page-subtitle">Manage all appointments</p>
+    </div>
+    <a href="/appointments/book/" class="btn btn-primary">+ Book Appointment</a>
+</div>
+
+<!-- Search & Filter -->
+<div class="card p-3 mb-3">
+    <form method="GET" class="d-flex gap-2">
+        <input type="text" name="q" value="{{ query }}" class="form-control search-bar" placeholder="Search by patient or doctor...">
+        <select name="status" class="form-control" style="max-width:180px;">
+            <option value="">All Statuses</option>
+            <option value="Scheduled" {% if status_filter == 'Scheduled' %}selected{% endif %}>Scheduled</option>
+            <option value="Completed" {% if status_filter == 'Completed' %}selected{% endif %}>Completed</option>
+            <option value="Cancelled" {% if status_filter == 'Cancelled' %}selected{% endif %}>Cancelled</option>
+        </select>
+        <button type="submit" class="btn btn-primary">Filter</button>
+        {% if query or status_filter %}
+        <a href="/appointments/" class="btn btn-outline-secondary">Clear</a>
+        {% endif %}
+    </form>
+</div>
+
+{% if appointments %}
+<div class="card p-3">
+    <table class="table mb-0">
+        <thead>
+            <tr>
+                <th>Patient</th>
+                <th>Doctor</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Reason</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for appointment in appointments %}
+            <tr>
+                <td><a href="/patients/{{ appointment.patient.id }}/" style="color:#2563eb; text-decoration:none; font-weight:500;">{{ appointment.patient }}</a></td>
+                <td>{{ appointment.doctor }}</td>
+                <td>{{ appointment.appointment_date }}</td>
+                <td>{{ appointment.appointment_time }}</td>
+                <td>{{ appointment.reason }}</td>
+                <td>
+                    {% if appointment.status == 'Scheduled' %}
+                    <span class="badge bg-primary">Scheduled</span>
+                    {% elif appointment.status == 'Completed' %}
+                    <span class="badge bg-success">Completed</span>
+                    {% else %}
+                    <span class="badge bg-danger">Cancelled</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div class="d-flex gap-1">
+                        {% if appointment.status == 'Scheduled' %}
+                        <a href="/appointments/{{ appointment.id }}/status/Completed/" class="btn btn-sm btn-outline-success">Complete</a>
+                        <a href="/appointments/{{ appointment.id }}/status/Cancelled/" class="btn btn-sm btn-outline-danger">Cancel</a>
+                        {% endif %}
+                        <a href="/appointments/prescription/{{ appointment.id }}/" class="btn btn-sm btn-outline-primary">Prescription</a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">No appointments found.</div>
+{% endif %}
+{% endblock %}

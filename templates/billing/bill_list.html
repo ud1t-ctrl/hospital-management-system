@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block nav_billing %}active{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Billing</h1>
+        <p class="page-subtitle">Manage all patient bills</p>
+    </div>
+    <a href="/billing/create/" class="btn btn-primary">+ Create Bill</a>
+</div>
+
+<!-- Search & Filter -->
+<div class="card p-3 mb-3">
+    <form method="GET" class="d-flex gap-2">
+        <input type="text" name="q" value="{{ query }}" class="form-control search-bar" placeholder="Search by patient name...">
+        <select name="status" class="form-control" style="max-width:180px;">
+            <option value="">All Statuses</option>
+            <option value="Pending" {% if status_filter == 'Pending' %}selected{% endif %}>Pending</option>
+            <option value="Paid" {% if status_filter == 'Paid' %}selected{% endif %}>Paid</option>
+            <option value="Cancelled" {% if status_filter == 'Cancelled' %}selected{% endif %}>Cancelled</option>
+        </select>
+        <button type="submit" class="btn btn-primary">Filter</button>
+        {% if query or status_filter %}
+        <a href="/billing/" class="btn btn-outline-secondary">Clear</a>
+        {% endif %}
+    </form>
+</div>
+
+{% if bills %}
+<div class="card p-3">
+    <table class="table mb-0">
+        <thead>
+            <tr>
+                <th>Patient</th>
+                <th>Doctor</th>
+                <th>Amount</th>
+                <th>Description</th>
+                <th>Status</th>
+                <th>Created</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for bill in bills %}
+            <tr>
+                <td style="font-weight:500;">{{ bill.appointment.patient }}</td>
+                <td>{{ bill.appointment.doctor }}</td>
+                <td>Rs. {{ bill.amount }}</td>
+                <td>{{ bill.description }}</td>
+                <td>
+                    {% if bill.status == 'Paid' %}
+                    <span class="badge bg-success">Paid</span>
+                    {% elif bill.status == 'Pending' %}
+                    <span class="badge bg-warning text-dark">Pending</span>
+                    {% else %}
+                    <span class="badge bg-danger">Cancelled</span>
+                    {% endif %}
+                </td>
+                <td>{{ bill.created_on|date:"d M Y" }}</td>
+                <td>
+                    <div class="d-flex gap-1">
+                        {% if bill.status == 'Pending' %}
+                        <a href="/billing/pay/{{ bill.id }}/" class="btn btn-sm btn-outline-success">Mark Paid</a>
+                        {% endif %}
+                        <a href="/billing/print/{{ bill.id }}/" class="btn btn-sm btn-outline-primary" target="_blank">Print</a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">No bills found.</div>
+{% endif %}
+{% endblock %}
